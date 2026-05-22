@@ -1,0 +1,816 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: system-ui, 'Segoe UI', Roboto, sans-serif;
+  font-size: 14px;
+  color: #1a1a2e;
+  background: #f5f6fa;
+}
+
+#root {
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── App Layout ─────────────────────────────── */
+.app-layout {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  background: #f4f4f8;
+}
+
+/* ── Builder Pane ───────────────────────────── */
+.builder-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 24px;
+  background: #fff;
+  width: 100%;
+  max-width: 760px;
+}
+
+/* ── Preview Pane (used inside PreviewModal) ─── */
+.preview-pane {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  overflow-y: auto;
+  padding: 16px;
+  background: #fafbff;
+}
+
+/* ── Toolbar ────────────────────────────────── */
+.toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 20px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #e0e0e8;
+  flex-shrink: 0;
+}
+
+.toolbar h2 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.toolbar-actions {
+  display: flex;
+  gap: 8px;
+}
+
+/* ── Buttons ────────────────────────────────── */
+button { cursor: pointer; border-radius: 4px; font-size: 13px; }
+
+.btn-primary {
+  padding: 6px 14px;
+  background: #7B5CF5;
+  color: #fff;
+  border: none;
+  font-weight: 500;
+}
+.btn-primary:hover { background: #6d28d9; }
+.btn-primary:disabled { opacity: 0.55; cursor: default; }
+
+.btn-secondary {
+  padding: 6px 14px;
+  background: #fff;
+  color: #7B5CF5;
+  border: 1px solid #7B5CF5;
+  font-weight: 500;
+}
+.btn-secondary:hover { background: #f3eeff; }
+
+.add-btn {
+  margin-top: 6px;
+  padding: 4px 10px;
+  background: #f0f0f8;
+  border: 1px dashed #a5a5c0;
+  color: #7B5CF5;
+  font-size: 12px;
+}
+.add-btn:hover { background: #e0e0f0; }
+
+.remove-btn {
+  padding: 2px 8px;
+  background: transparent;
+  border: none;
+  color: #999;
+  font-size: 16px;
+  line-height: 1;
+}
+.remove-btn:hover { color: #e53e3e; }
+.remove-btn:disabled { opacity: 0.3; cursor: default; }
+
+/* ── Question Card ──────────────────────────── */
+.question-card.error {
+  border: 1px solid #f87171;
+  border-radius: 8px;
+  padding: 14px;
+  margin-bottom: 12px;
+  background: #fff5f5;
+  color: #c53030;
+}
+
+/* Active card — full editor mode */
+.question-card--active {
+  border: 1px solid #ddd6fe;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 10px;
+  background: #fff;
+}
+
+/* Inactive card — transparent border keeps same box size as active */
+.question-card--inactive {
+  border: 1px solid transparent;
+  border-radius: 8px;
+  padding: 16px;
+  margin-bottom: 10px;
+  background: transparent;
+  cursor: pointer;
+  transition: background 0.15s;
+}
+.question-card--inactive:hover {
+  background: #f8f8fc;
+}
+
+/* ── Card Header ────────────────────────────── */
+.card-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.question-id-badge {
+  background: #7B5CF5;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 2px 7px;
+  border-radius: 3px;
+  letter-spacing: 0.5px;
+  flex-shrink: 0;
+}
+
+.question-type-label {
+  font-size: 11px;
+  color: #888;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.inactive-prompt {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a2e;
+  flex: 1;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.inactive-prompt em {
+  color: #aaa;
+  font-style: italic;
+}
+
+/* ── Card Actions ───────────────────────────── */
+.card-actions {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.card-actions button {
+  padding: 3px 8px;
+  background: #f0f0f8;
+  border: 1px solid #d0d0e0;
+  color: #555;
+  font-size: 13px;
+}
+.card-actions button:hover { background: #e0e0f0; }
+.card-actions button:disabled { opacity: 0.3; cursor: default; }
+
+/* Ghost action buttons — hidden until card is hovered */
+.card-actions--ghost {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.question-card--inactive:hover .card-actions--ghost {
+  opacity: 1;
+}
+.card-actions--ghost button {
+  padding: 3px 8px;
+  background: #f0f0f8;
+  border: 1px solid #d0d0e0;
+  color: #555;
+  font-size: 13px;
+  border-radius: 4px;
+}
+.card-actions--ghost button:hover { background: #e0e0f0; }
+.card-actions--ghost button:disabled { opacity: 0.3; cursor: default; }
+
+/* ── Prompt Textarea (inline in card header) ── */
+.prompt-input {
+  flex: 1;
+  padding: 0;
+  border: none;
+  outline: none;
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a2e;
+  background: transparent;
+  resize: none;
+  font-family: inherit;
+  line-height: 1.4;
+  overflow: hidden;
+}
+.prompt-input::placeholder {
+  color: #ccc;
+  font-weight: 600;
+}
+
+/* ── Add Question Row ───────────────────────── */
+.add-question-row {
+  display: flex;
+  justify-content: center;
+  padding: 16px 0 8px;
+}
+
+.add-question-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: #7B5CF5;
+  color: #fff;
+  border: none;
+  font-size: 24px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 0.15s, transform 0.1s;
+}
+.add-question-btn:hover {
+  background: #6d28d9;
+  transform: scale(1.08);
+}
+
+/* ── Choice List ────────────────────────────── */
+.choice-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.choice-row {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.choice-row input[type="text"],
+.choice-row input:not([type="radio"]):not([type="checkbox"]) {
+  flex: 1;
+  padding: 5px 8px;
+  border: 1px solid #d0d0e0;
+  border-radius: 4px;
+  font-size: 13px;
+}
+
+/* ── Skip Logic ─────────────────────────────── */
+.builder-extras {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px dashed #e0e0e8;
+}
+
+.skip-logic-list {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.skip-logic-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: #666;
+}
+
+.skip-choice-label {
+  min-width: 100px;
+  max-width: 160px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #444;
+}
+
+.skip-logic-wrap {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.skip-badge {
+  background: #7B5CF5;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 1px 6px;
+  border-radius: 3px;
+}
+
+.skip-select {
+  font-size: 12px;
+  padding: 2px 6px;
+  border: 1px solid #d0d0e0;
+  border-radius: 4px;
+  color: #555;
+  background: #fff;
+  cursor: pointer;
+}
+
+/* ── Numeric Config ─────────────────────────── */
+.numeric-config {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: #555;
+}
+
+.numeric-config label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* ── Grid Builder ───────────────────────────── */
+.grid-builder {
+  display: flex;
+  gap: 24px;
+  flex-wrap: wrap;
+}
+
+.grid-rows,
+.grid-cols {
+  flex: 1;
+  min-width: 160px;
+}
+
+.grid-rows strong,
+.grid-cols strong {
+  display: block;
+  font-size: 12px;
+  font-weight: 600;
+  color: #888;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 6px;
+}
+
+/* ── Grid Preview ───────────────────────────── */
+.grid-preview {
+  overflow-x: auto;
+}
+
+.grid-preview table {
+  table-layout: fixed;
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.grid-preview th {
+  word-wrap: break-word;
+  overflow-wrap: break-word;
+  padding: 6px 4px;
+  text-align: center;
+  color: #555;
+  border-bottom: 1px solid #e0e0e8;
+}
+
+.grid-preview td {
+  padding: 6px 4px;
+  border-bottom: 1px solid #f0f0f8;
+}
+
+/* ── Preview Pane Content ───────────────────── */
+.preview-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+
+.preview-progress {
+  font-size: 12px;
+  color: #888;
+}
+
+.preview-prompt {
+  font-size: 18px;
+  font-weight: 600;
+  color: #1a1a2e;
+  margin-bottom: 14px;
+}
+
+.question-preview {
+  padding: 16px;
+  background: #fff;
+  border: 1px solid #e0e0e8;
+  border-radius: 8px;
+}
+
+.choice-list.preview {
+  gap: 8px;
+}
+
+.choice-option {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  cursor: pointer;
+}
+
+.survey-complete {
+  text-align: center;
+  padding: 40px 20px;
+  color: #7B5CF5;
+  font-weight: 600;
+  font-size: 16px;
+}
+
+/* ── Misc ───────────────────────────────────── */
+.empty-state {
+  text-align: center;
+  color: #aaa;
+  font-size: 13px;
+  padding: 32px 0;
+}
+
+.question-list {
+  flex: 1;
+}
+
+/* ── Modal Shell ────────────────────────────── */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 1000;
+}
+
+.modal {
+  background: #fff;
+  border-radius: 10px;
+  box-shadow: 0 8px 40px rgba(0, 0, 0, 0.18);
+  display: flex;
+  flex-direction: column;
+  width: 680px;
+  max-width: calc(100vw - 32px);
+  max-height: calc(100vh - 64px);
+  overflow: hidden;
+}
+
+/* Fixed-height modal: prevents size jumping when switching question types */
+.modal--fixed {
+  height: 480px;
+}
+
+.modal--fullscreen {
+  width: 860px;
+  height: calc(100vh - 64px);
+}
+
+.modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 20px;
+  border-bottom: 1px solid #e0e0e8;
+  flex-shrink: 0;
+}
+
+.modal-header h3 {
+  margin: 0;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.modal-close-btn {
+  background: transparent;
+  border: none;
+  font-size: 20px;
+  color: #888;
+  padding: 2px 6px;
+  line-height: 1;
+  border-radius: 4px;
+}
+.modal-close-btn:hover { color: #1a1a2e; background: #f0f0f8; }
+
+.modal-body {
+  display: flex;
+  flex: 1;
+  overflow: hidden;
+}
+
+.modal-body--preview {
+  overflow-y: auto;
+}
+
+.modal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 10px;
+  padding: 14px 20px;
+  border-top: 1px solid #e0e0e8;
+  flex-shrink: 0;
+}
+
+/* ── AddQuestionModal ───────────────────────── */
+.modal-sidebar {
+  width: 192px;
+  flex-shrink: 0;
+  border-right: 1px solid #e0e0e8;
+  overflow-y: auto;
+  padding: 12px 8px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.modal-type-item {
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  background: transparent;
+  border: none;
+  border-radius: 6px;
+  font-size: 14px;
+  color: #333;
+  cursor: pointer;
+  transition: background 0.1s;
+}
+.modal-type-item:hover { background: #f0f0f8; }
+.modal-type-item--active {
+  background: #f3eeff;
+  color: #7B5CF5;
+  font-weight: 600;
+}
+
+.modal-preview-panel {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px;
+}
+
+.modal-empty-hint {
+  color: #aaa;
+  font-size: 13px;
+  text-align: center;
+  margin-top: 40px;
+}
+
+.modal-type-info {
+  margin-bottom: 20px;
+}
+
+.modal-type-info h4 {
+  margin: 0 0 6px;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a2e;
+}
+
+.modal-type-description {
+  margin: 0;
+  font-size: 13px;
+  color: #666;
+  line-height: 1.5;
+}
+
+.modal-example-preview {
+  background: #fafbff;
+  border: 1px solid #e0e0e8;
+  border-radius: 8px;
+  padding: 16px;
+}
+
+.modal-example-prompt {
+  font-size: 15px;
+  font-weight: 500;
+  color: #1a1a2e;
+  margin: 0 0 12px;
+}
+
+/* ── Survey Name Input ──────────────────────── */
+.survey-name-input {
+  background: transparent;
+  border: none;
+  border-bottom: 1px solid transparent;
+  outline: none;
+  font-size: 16px;
+  font-weight: 600;
+  color: #1a1a2e;
+  font-family: inherit;
+  cursor: text;
+  padding: 0 2px;
+  min-width: 120px;
+  max-width: 320px;
+}
+.survey-name-input:focus {
+  border-bottom-color: #7B5CF5;
+}
+.survey-name-input::placeholder {
+  color: #bbb;
+  font-weight: 600;
+}
+
+/* ── Card Menu / Popover ────────────────────── */
+.card-menu-wrap {
+  position: relative;
+}
+/* card-menu-btn inherits size from .card-actions button */
+.card-menu-btn {
+  padding: 3px 8px;
+  background: #f0f0f8;
+  border: 1px solid #d0d0e0;
+  color: #555;
+}
+.card-menu-btn:hover { background: #e0e0f0; }
+
+.card-menu-popover {
+  position: absolute;
+  right: 0;
+  top: calc(100% + 4px);
+  background: #fff;
+  border: 1px solid #e0e0e8;
+  border-radius: 8px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  padding: 12px 16px;
+  min-width: 220px;
+  z-index: 100;
+}
+
+/* ── Toggle Switch ──────────────────────────── */
+.toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  color: #333;
+  cursor: pointer;
+  user-select: none;
+  white-space: nowrap;
+}
+.toggle-row input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
+  width: 36px;
+  height: 20px;
+  background: #d1d5db;
+  border-radius: 10px;
+  cursor: pointer;
+  transition: background 0.2s;
+  position: relative;
+  flex-shrink: 0;
+}
+.toggle-row input[type="checkbox"]::before {
+  content: '';
+  position: absolute;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: #fff;
+  top: 2px;
+  left: 2px;
+  transition: transform 0.2s;
+}
+.toggle-row input[type="checkbox"]:checked {
+  background: #7B5CF5;
+}
+.toggle-row input[type="checkbox"]:checked::before {
+  transform: translateX(16px);
+}
+
+/* ── Phantom Choice Row ─────────────────────── */
+.choice-row--phantom {
+  opacity: 0.45;
+  cursor: text;
+}
+.choice-row--phantom:hover { opacity: 0.7; }
+.choice-input--phantom { pointer-events: none; }
+
+/* ── Pill Choice Cards ──────────────────────── */
+.choice-list.preview {
+  gap: 8px;
+  display: flex;
+  flex-direction: column;
+}
+.choice-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 16px;
+  border: 1.5px solid #e5e7eb;
+  border-radius: 12px;
+  cursor: pointer;
+  background: #fff;
+  transition: border-color 0.12s;
+  user-select: none;
+}
+.choice-card:hover { border-color: #c4b5fd; }
+.choice-card--selected { border-color: #7B5CF5; }
+.choice-card-indicator {
+  width: 20px;
+  height: 20px;
+  border: 1.5px solid #d1d5db;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  background: #fff;
+  transition: background 0.12s, border-color 0.12s;
+}
+.choice-card--radio .choice-card-indicator { border-radius: 50%; }
+.choice-card--checkbox .choice-card-indicator { border-radius: 4px; }
+.choice-card--selected .choice-card-indicator {
+  background: #7B5CF5;
+  border-color: #7B5CF5;
+}
+.choice-card-check {
+  display: block;
+  width: 5px;
+  height: 9px;
+  border-right: 2px solid #fff;
+  border-bottom: 2px solid #fff;
+  transform: rotate(45deg) translate(-1px, -1px);
+}
+.choice-card-text {
+  font-size: 15px;
+  font-weight: 500;
+  color: #374151;
+}
+.choice-card--selected .choice-card-text {
+  color: #7B5CF5;
+  font-weight: 600;
+}
+
+/* ── Preview Navigation ─────────────────────── */
+.preview-nav {
+  margin-left: auto;
+  display: flex;
+  gap: 4px;
+}
+
+.preview-nav-btn {
+  padding: 3px 10px;
+  background: #f0f0f8;
+  border: 1px solid #d0d0e0;
+  color: #555;
+  font-size: 13px;
+  border-radius: 4px;
+}
+.preview-nav-btn:hover:not(:disabled) { background: #e0e0f0; }
+.preview-nav-btn:disabled { opacity: 0.3; cursor: default; }
+
+.preview-submit-btn {
+  margin-top: 16px;
+  width: 100%;
+}
+
+/* ── Modal example choices: grey and non-interactive ── */
+.modal-example-preview .choice-card {
+  pointer-events: none;
+  opacity: 0.6;
+  cursor: default;
+}
+.modal-example-preview .choice-card:hover {
+  border-color: #e5e7eb;
+}
