@@ -34,8 +34,10 @@ export interface QuestionTypeContract<TConfig = unknown, TResponse = unknown> {
   deserialize(json: unknown): TConfig;
 }
 
-export const registry: Record<string, QuestionTypeContract> = {};
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const registry: Record<string, QuestionTypeContract<any, any>> = {};
 
-export const register = (q: QuestionTypeContract) => {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export const register = (q: QuestionTypeContract<any, any>) => {
   registry[q.type] = q;
 };

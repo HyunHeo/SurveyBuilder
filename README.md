@@ -1,56 +1,73 @@
 # Survey Builder
 
-A browser-based survey authoring tool built with React, TypeScript, and Vite. Build surveys with branching logic in a split-pane UI, then save them to Supabase or export as JSON.
+A browser-based survey authoring tool built with React 19, TypeScript, and Vite. Build surveys with branching/skip logic, preview them in a fullscreen modal, then publish to Supabase or export as JSON.
+
+**Live demo:** https://HyunHeo.github.io/SurveyBuilder
+
+## Features
+
+- **4 question types:** Single Select, Multi Select, Numeric, Grid (matrix)
+- **Skip logic:** per-choice branching rules that jump to any question
+- **Reorder questions** with ↑/↓ buttons
+- **Export** survey definition as JSON
+- **Preview** the full survey flow in a fullscreen modal
+- **Publish** to Supabase (optional); auto-loads your latest survey on startup
 
 ## Setup
 
 ```bash
 npm install
+npm run dev   # http://localhost:5173
 ```
 
-Create `.env.local` with your Supabase credentials (optional — the app works without them):
+Supabase is optional. Without credentials the app works fully — Publish just logs a warning. To enable persistence, create `.env.local`:
 
 ```
 VITE_SUPABASE_URL=...
 VITE_SUPABASE_ANON_KEY=...
 ```
 
-```bash
-npm run dev   # http://localhost:5173
-```
+**Supabase tables required:**
+
+| Table | Columns |
+|---|---|
+| `surveys` | `id uuid`, `definition jsonb`, `updated_at timestamptz` |
+| `responses` | `id uuid`, `data jsonb` |
 
 ## Commands
 
 | Command | Description |
 |---|---|
-| `npm run dev` | Start dev server |
+| `npm run dev` | Start dev server at http://localhost:5173 |
 | `npm run build` | Type-check and build for production |
 | `npm run lint` | Run ESLint |
 | `npm run typecheck` | Type-check without emitting |
+| `npm run deploy` | Build and publish to GitHub Pages |
 
 ## Architecture
 
-The app renders two panes side-by-side: **BuilderPane** for authoring and **PreviewPane** for live preview with branching. State is managed by a plain `useSurveyStore()` hook (no external state library), created once in `App.tsx` and prop-drilled to both panes.
+**State** lives in `src/lib/store.ts` as a plain `useSurveyStore()` hook — no Zustand, Redux, or Context. Created once in `App.tsx` and passed as a `store` prop down the tree.
 
-**Survey format:**
+**Survey data model** (`src/lib/types.ts`):
 ```ts
-{ questions: Question[], logic: Rule[] }
+SurveyDefinition = { name?: string; questions: Question[]; logic: Rule[] }
+Rule = { if: { question: string; equals: string }; then: { goto: string } }
 ```
 
-**Branching rules** (`src/preview/evaluator.ts`) are single-condition: if question X equals answer Y, jump to question Z. No compound AND/OR logic in V1.
+**Question type registry** (`src/questions/types.ts`): each type implements `QuestionTypeContract<TConfig, TResponse>` and self-registers via `register()`. Adding a new type means creating `src/questions/<type>.ts` and importing it once in `src/questions/index.ts` — no switch statements anywhere else change.
 
-**Question types** are self-registering. Each type in `src/questions/` implements `QuestionTypeContract` and calls `register()`. The registry (`src/questions/types.ts`) is the only place that maps type strings to implementations — no switch statements.
+**Branching logic** is evaluated in `src/preview/evaluator.ts` (`nextQuestionId()`). Rules are single-condition only: if question X equals answer Y, jump to question Z.
 
-**Database** (Supabase): `surveys` table stores the JSON definition; `responses` stores answer data. Both columns are `jsonb`.
+**Layout:** `BuilderPane` (full width) contains a toolbar (survey name, Export/Preview/Publish buttons) and a scrollable question list. The Preview opens as a fullscreen modal (`PreviewModal` → `PreviewPane`).
 
 ## Adding a question type
 
 1. Create `src/questions/<type>.ts` implementing `QuestionTypeContract`
-2. Call `register(...)` at the bottom of the file
+2. Call `register(...)` at the bottom
 3. Import it once in `src/questions/index.ts`
 
-No other files need to change.
+Nothing else changes.
 
-## V1 scope
+## Out of scope (V1)
 
-Not included: theme editor, drag-and-drop reorder (use ↑/↓), compound branching, quota controls, URL redirect on completion, contact/panel management.
+Theme editor, drag-and-drop reorder, compound (AND/OR) branching, quota controls, URL redirect on completion, contact/panel management.
